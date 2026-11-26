@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1026" />
+  <title>Phòng thi tiếng Anh</title>
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml" />
+  <style>
+    /* Cùng không khí với trò chơi: nền đêm xanh, thẻ trắng bo tròn, nút to dễ chạm. */
+    :root {
+      --night: #0b1026; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
+      --brand: #6366f1; --good: #16a34a; --good-bg: #dcfce7; --bad: #dc2626; --bad-bg: #fee2e2;
+      --line: #e2e8f0; --soft: #eef2ff;
+      --f: "Segoe UI Rounded", "SF Pro Rounded", ui-rounded, "Nunito", system-ui, sans-serif;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--night); color: var(--ink); font-family: var(--f); font-size: 17px; }
+    .wrap { max-width: 640px; margin: 0 auto; padding: 16px max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left)); }
+    .card { background: var(--card); border-radius: 24px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,.3); display: flex; flex-direction: column; gap: 14px; }
+    h1 { margin: 0; font-size: 26px; font-weight: 900; }
+    h2 { margin: 0; font-size: 21px; font-weight: 900; }
+    h3 { margin: 6px 0 0; font-size: 17px; font-weight: 900; }
+    p { margin: 0; line-height: 1.45; }
+    .muted { color: var(--muted); }
+    .small { font-size: 14px; }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #fff; margin-bottom: 12px; }
+    .top a, .linkbtn { color: #c7d2fe; text-decoration: none; font-weight: 800; background: none; border: 0; font: inherit; cursor: pointer; padding: 8px 0; }
+    .btn { appearance: none; border: 0; cursor: pointer; font: inherit; font-weight: 900; min-height: 52px; padding: 0 20px;
+      border-radius: 999px; background: var(--brand); color: #fff; box-shadow: 0 5px 0 #4338ca; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #4338ca; }
+    .btn.good { background: #22c55e; box-shadow: 0 5px 0 #15803d; }
+    .btn.soft { background: var(--soft); color: #3730a3; box-shadow: 0 5px 0 #c7d2fe; }
+    .btn:disabled { opacity: .5; cursor: default; }
+    .btn:focus-visible, .opt:focus-visible, .chip:focus-visible, .test:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row > .btn { flex: 1 1 140px; }
+    .level { border-radius: 18px; padding: 14px; color: #fff; display: flex; flex-direction: column; gap: 10px; }
+    .level header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .level b { font-size: 20px; }
+    .tag { font-size: 13px; font-weight: 900; background: rgba(255,255,255,.25); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+    .test { appearance: none; border: 0; cursor: pointer; font: inherit; text-align: left; background: #fff; color: var(--ink);
+      border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .test span { min-width: 0; }
+    .test small { display: block; color: var(--muted); }
+    .test.locked { background: rgba(255,255,255,.55); cursor: default; }
+    .score { font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .bubbles { display: flex; flex-direction: column; gap: 10px; }
+    .bubble { max-width: 88%; padding: 10px 14px; border-radius: 18px; background: var(--soft); cursor: pointer; border: 3px solid transparent; }
+    .bubble.right { align-self: flex-end; background: #fef3c7; }
+    .bubble.now { border-color: #f59e0b; }
+    .bubble.mine { border-color: #22c55e; }
+    .who { font-size: 13px; font-weight: 900; color: var(--muted); }
+    .vi { font-size: 14px; color: var(--muted); margin-top: 2px; }
+    .hidden-text .say { filter: blur(6px); user-select: none; }
+    .prompt { background: var(--soft); border-radius: 16px; padding: 14px; font-size: 20px; font-weight: 800; }
+    .opts { display: flex; flex-direction: column; gap: 10px; }
+    .opt { appearance: none; font: inherit; font-weight: 800; text-align: left; cursor: pointer; padding: 14px 16px; border-radius: 16px;
+      border: 2px solid var(--line); background: #fff; color: var(--ink); min-height: 54px; }
+    .opt.ok { background: var(--good-bg); border-color: var(--good); color: #14532d; }
+    .opt.no { background: var(--bad-bg); border-color: var(--bad); color: #7f1d1d; }
+    .opt:disabled { cursor: default; }
+    .chips { display: flex; flex-direction: column; gap: 8px; min-height: 30px; }
+    .chip { appearance: none; font: inherit; text-align: left; cursor: pointer; padding: 10px 12px; border-radius: 12px; border: 2px dashed #c7d2fe; background: #fff; color: var(--ink); }
+    .chip.placed { border-style: solid; border-color: var(--brand); background: var(--soft); }
+    .chip.ok { border-color: var(--good); background: var(--good-bg); }
+    .chip.no { border-color: var(--bad); background: var(--bad-bg); }
+    .slot { border-radius: 14px; background: #f8fafc; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+    .bar i { display: block; height: 100%; background: linear-gradient(90deg, #22c55e, #a3e635); }
+    .feedback { border-radius: 14px; padding: 12px 14px; font-weight: 800; }
+    .feedback.ok { background: var(--good-bg); color: #14532d; }
+    .feedback.no { background: var(--bad-bg); color: #7f1d1d; }
+    .big { font-size: 48px; font-weight: 900; text-align: center; font-variant-numeric: tabular-nums; }
+    .stars { font-size: 40px; text-align: center; letter-spacing: 6px; }
+    .turn { background: #dcfce7; border-radius: 14px; padding: 12px; font-weight: 800; color: #14532d; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    td { padding: 6px 4px; border-bottom: 1px solid var(--line); }
+    td:last-child { text-align: right; font-weight: 900; font-variant-numeric: tabular-nums; }
+    @media (prefers-reduced-motion: reduce) { .btn:active { transform: none; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <a href="../" id="back-game">← Về trò chơi</a>
+      <button class="linkbtn" id="voice-toggle" type="button">🔊 Đọc to: bật</button>
+    </div>
+    <main id="app" class="card" aria-live="polite"></main>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
